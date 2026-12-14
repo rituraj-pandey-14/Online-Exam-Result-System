@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Students{% endblock %}
+{% block content %}
+<h3 class="mb-3">Students</h3>
+<div class="card stat-card mb-4">
+  <div class="card-body">
+    <h5>Add Student</h5>
+    <form method="post" class="row g-2">
+      <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+      <div class="col-md-2"><input name="roll_no" class="form-control" placeholder="Roll no" required></div>
+      <div class="col-md-3"><input name="full_name" class="form-control" placeholder="Full name" required></div>
+      <div class="col-md-3"><input type="email" name="email" class="form-control" placeholder="Email"></div>
+      <div class="col-md-2"><input type="date" name="dob" class="form-control" required></div>
+      <div class="col-md-1"><input name="course" class="form-control" value="BCA"></div>
+      <div class="col-md-1"><button class="btn btn-primary w-100">Add</button></div>
+    </form>
+  </div>
+</div>
+<div class="card stat-card"><div class="card-body table-responsive">
+  <table class="table table-sm align-middle">
+    <thead><tr><th>Roll No</th><th>Name</th><th>Email</th><th>DOB</th><th>Course</th></tr></thead>
+    <tbody>
+    {% for s in students %}
+      <tr><td>{{ s.roll_no }}</td><td>{{ s.full_name }}</td><td>{{ s.email or '' }}</td>
+          <td>{{ s.dob.strftime('%d %b %Y') }}</td><td>{{ s.course }}</td></tr>
+    {% else %}
+      <tr><td colspan="5" class="text-center text-muted">No students yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div></div>
+{% endblock %}

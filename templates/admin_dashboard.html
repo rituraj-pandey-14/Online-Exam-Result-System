@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<h3 class="mb-3">Dashboard</h3>
+<div class="row g-3 mb-4">
+  <div class="col-md-4"><div class="card stat-card"><div class="card-body"><div class="text-muted">Students</div><div class="fs-2 fw-bold">{{ stats.students }}</div></div></div></div>
+  <div class="col-md-4"><div class="card stat-card"><div class="card-body"><div class="text-muted">Subjects</div><div class="fs-2 fw-bold">{{ stats.subjects }}</div></div></div></div>
+  <div class="col-md-4"><div class="card stat-card"><div class="card-body"><div class="text-muted">Exams</div><div class="fs-2 fw-bold">{{ stats.exams }}</div></div></div></div>
+</div>
+
+<div class="card stat-card mb-4">
+  <div class="card-body">
+    <h5>Create New Exam</h5>
+    <form method="post" action="{{ url_for('admin_add_exam') }}" class="row g-2">
+      <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+      <div class="col-md-5"><input name="exam_name" class="form-control" placeholder="Exam name" required></div>
+      <div class="col-md-2"><input type="number" min="1" max="12" name="semester" class="form-control" placeholder="Semester" required></div>
+      <div class="col-md-3"><input type="date" name="exam_date" class="form-control" required></div>
+      <div class="col-md-2"><button class="btn btn-primary w-100">Create</button></div>
+    </form>
+  </div>
+</div>
+
+<div class="card stat-card">
+  <div class="card-body">
+    <h5>Exams</h5>
+    <div class="table-responsive">
+    <table class="table align-middle">
+      <thead><tr><th>Exam</th><th>Sem</th><th>Date</th><th>Marks entered for</th><th>Results</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+      {% for e in exams %}
+        <tr>
+          <td>{{ e.exam_name }}</td><td>{{ e.semester }}</td>
+          <td>{{ e.exam_date.strftime('%d %b %Y') }}</td>
+          <td>{{ e.marks_students }} student(s)</td>
+          <td>{{ e.results_count }}</td>
+          <td><span class="badge bg-{{ 'success' if e.is_published == 'Y' else 'secondary' }}">{{ 'Published' if e.is_published == 'Y' else 'Draft' }}</span></td>
+          <td><a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin_exam', exam_id=e.exam_id) }}">Manage</a></td>
+        </tr>
+      {% else %}
+        <tr><td colspan="7" class="text-center text-muted">No exams yet.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

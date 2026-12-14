@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="hero p-4 p-md-5 mb-4 text-center">
+  <h1 class="fw-bold">Check Your Exam Result</h1>
+  <p class="mb-0">Enter your roll number and date of birth to view your marksheet.</p>
+</div>
+{% if db_error %}<div class="alert alert-danger">{{ db_error }}</div>{% endif %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="card stat-card">
+      <div class="card-body p-4">
+        {% if exams %}
+        <form method="post" autocomplete="off">
+          <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+          <div class="mb-3">
+            <label class="form-label">Examination</label>
+            <select name="exam_id" class="form-select" required>
+              {% for e in exams %}<option value="{{ e.exam_id }}">{{ e.exam_name }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Roll Number</label>
+            <input name="roll_no" class="form-control" placeholder="e.g. BCA2026003" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Date of Birth</label>
+            <input type="date" name="dob" class="form-control" required>
+          </div>
+          <button class="btn btn-primary w-100">View Result</button>
+        </form>
+        {% else %}
+          <p class="text-center text-muted mb-0">No results have been published yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

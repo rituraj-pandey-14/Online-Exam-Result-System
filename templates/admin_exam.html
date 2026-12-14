@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}{{ exam.exam_name }}{% endblock %}
+{% block content %}
+{% set published = exam.is_published == 'Y' %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+  <div>
+    <h3 class="mb-0">{{ exam.exam_name }}</h3>
+    <span class="text-muted">Semester {{ exam.semester }} · {{ exam.exam_date.strftime('%d %b %Y') }}</span>
+    <span class="badge bg-{{ 'success' if published else 'secondary' }} ms-2">{{ 'Published' if published else 'Draft' }}</span>
+  </div>
+  {% if not published %}
+  <div class="d-flex gap-2">
+    <form method="post" action="{{ url_for('admin_generate', exam_id=exam.exam_id) }}">
+      <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+      <button class="btn btn-warning">⚙ Generate Results</button>
+    </form>
+    <form method="post" action="{{ url_for('admin_publish', exam_id=exam.exam_id) }}"
+          onsubmit="return confirm('Publish results? Marks will be locked.');">
+      <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+      <button class="btn btn-success">📢 Publish</button>
+    </form>
+  </div>
+  {% endif %}
+</div>
+
+<div class="card stat-card mb-4">
+  <div class="card-body">
+    <h5>Enter / Edit Marks</h5>
+    {% if published %}<p class="text-muted">Results are published, so marks are locked.</p>{% endif %}
+    <form method="post" action="{{ url_for('admin_save_marks', exam_id=exam.exam_id) }}">
+      <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+      <div class="table-responsive">
+      <table class="table table-sm align-middle">
+        <thead>
+          <tr><th>Roll No</th><th>Name</th>
+            {% for sb in subjects %}<th title="{{ sb.subject_name }}">{{ sb.subject_code }}<div class="small text-muted fw-normal">/{{ '%g'|format(sb.max_marks) }}</div></th>{% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+        {% for s in students %}
+          <tr>
+            <td>{{ s.roll_no }}</td><td>{{ s.full_name }}</td>
+            {% for sb in subjects %}
+              {% set v = marks.get((s.roll_no, sb.subject_code)) %}
+              <td><input type="number" step="0.01" min="0" max="{{ sb.max_marks }}"
+                         class="form-control form-control-sm marks-input"
+                         name="m_{{ s.roll_no }}_{{ sb.subject_code }}"
+                         value="{{ '%g'|format(v) if v is not none else '' }}"
+                         {{ 'disabled' if published }}></td>
+            {% endfor %}
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      </div>
+      {% if not published %}<button class="btn btn-primary">💾 Save Marks</button>{% endif %}
+    </form>
+  </div>
+</div>
+
+{% if summary %}
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><div class="card stat-card"><div class="card-body"><div class="text-muted">Appeared</div><div class="fs-3 fw-bold">{{ summary.total }}</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card stat-card"><div class="card-body"><div class="text-muted">Passed / Failed</div><div class="fs-3 fw-bold">{{ summary.passed }} / {{ summary.failed }}</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card stat-card"><div class="card-body"><div class="text-muted">Pass %</div><div class="fs-3 fw-bold">{{ '%g'|format(summary.pass_pct) }}%</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card stat-card"><div class="card-body"><div class="text-muted">Average %</div><div class="fs-3 fw-bold">{{ '%g'|format(summary.avg_pct) }}%</div></div></div></div>
+</div>
+
+<div class="card stat-card mb-4"><div class="card-body table-responsive">
+  <h5>Result Sheet</h5>
+  <table class="table table-sm align-middle">
+    <thead><tr><th>Rank</th><th>Roll No</th><th>Name</th><th class="text-end">Total</th><th class="text-end">%</th><th>Grade</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for r in results %}
+      <tr>
+        <td>{{ r.rank_no }}</td><td>{{ r.roll_no }}</td><td>{{ r.full_name }}</td>
+        <td class="text-end">{{ '%g'|format(r.total_marks) }} / {{ '%g'|format(r.max_total) }}</td>
+        <td class="text-end">{{ '%g'|format(r.percentage) }}</td><td>{{ r.grade }}</td>
+        <td><span class="badge bg-{{ 'success' if r.status == 'PASS' else 'danger' }}">{{ r.status }}</span></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div></div>
+
+<div class="card stat-card"><div class="card-body table-responsive">
+  <h5>Subject-wise Analysis</h5>
+  <table class="table table-sm">
+    <thead><tr><th>Code</th><th>Subject</th><th>Appeared</th><th>Average</th><th>Highest</th><th>Lowest</th><th>Passed</th></tr></thead>
+    <tbody>
+    {% for s in subject_stats %}
+      <tr><td>{{ s.subject_code }}</td><td>{{ s.subject_name }}</td><td>{{ s.appeared }}</td>
+          <td>{{ '%g'|format(s.avg_marks) }}</td><td>{{ '%g'|format(s.highest) }}</td>
+          <td>{{ '%g'|format(s.lowest) }}</td><td>{{ s.passed }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div></div>
+{% endif %}
+{% endblock %}
